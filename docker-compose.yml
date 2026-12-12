@@ -1,0 +1,35 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: global-marquee-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  server:
+    build: ./server
+    container_name: global-marquee-server
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      - PORT=5000
+      - MONGO_URI=mongodb://mongo:27017/global_marquee
+      - JWT_SECRET=global_marquee_local_secret
+      - CLIENT_ORIGIN=http://localhost:3000,http://localhost:5173
+    depends_on:
+      - mongo
+
+  client:
+    build: ./client
+    container_name: global-marquee-client
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      - server
+
+volumes:
+  mongo_data:
